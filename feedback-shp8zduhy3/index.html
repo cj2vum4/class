@@ -9,13 +9,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>回饋問卷儀表板</title>
   <link rel="stylesheet" href="dashboard.css">
+  <!-- 若同資料夾有 data.js（內嵌資料），頁面會直接顯示；沒有則顯示上傳介面。 -->
+  <script defer src="data.js"></script>
   <script defer src="dashboard.js"></script>
 </head>
 <body>
   <main class="viz-root container">
     <header class="page-header">
       <span class="eyebrow">內部檢視</span>
-      <h1>回饋問卷儀表板</h1>
+      <h1 id="page-title">回饋問卷儀表板</h1>
       <p id="source-label" class="hint">尚未載入資料。</p>
     </header>
 
@@ -59,6 +61,7 @@
           <button id="change-source-button" class="secondary" type="button">更換資料來源</button>
         </div>
       </div>
+      <section id="summary" class="panel summary" hidden></section>
       <div id="filter-bar" class="filter-bar" hidden></div>
       <div id="kpis" class="kpis" aria-label="摘要數字"></div>
       <div id="trend" class="panel" hidden></div>

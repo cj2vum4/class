@@ -32,6 +32,7 @@
   const RATING_RE = /^(\d{1,2})(?:\s+(.+))?$/;
   const GRID_RE = /^(.*\S)\s*\[(.+)\]$/;
   const MAX_OPTIONS = 10;
+  const LONG_TEXT = 160; // 超過這個字數的回答預設收合
   const numberFormat = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 1 });
   const avgFormat = new Intl.NumberFormat("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dateTimeFormat = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeStyle: "short" });
@@ -394,7 +395,21 @@
       const item = el("li", "text-item");
       const meta = [entry.tag, entry.time ? shortDateTime.format(entry.time) : ""].filter(Boolean).join("・");
       if (meta) item.append(el("span", "text-time", meta));
-      item.append(document.createTextNode(entry.value));
+      if (entry.value.length > LONG_TEXT) {
+        const body = el("span", "", `${entry.value.slice(0, LONG_TEXT).trimEnd()}…`);
+        const toggle = el("button", "link-button", "展開全文");
+        toggle.type = "button";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.addEventListener("click", () => {
+          const open = toggle.getAttribute("aria-expanded") !== "true";
+          body.textContent = open ? entry.value : `${entry.value.slice(0, LONG_TEXT).trimEnd()}…`;
+          toggle.textContent = open ? "收合" : "展開全文";
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+        item.append(body, toggle);
+      } else {
+        item.append(document.createTextNode(entry.value));
+      }
       list.append(item);
       return { item, text: entry.value.toLowerCase() };
     });
@@ -568,6 +583,23 @@
     setupPanel.hidden = true;
   }
 
+  // 重點摘要：由資料檔提供的文字，以全部回應為準，不隨篩選變動。
+  function renderSummary(summary) {
+    const box = $("summary");
+    if (!summary?.points?.length) return;
+    box.replaceChildren();
+    const head = el("div", "q-head");
+    head.append(el("h2", "", "重點摘要"), el("span", "q-meta", summary.note || ""));
+    const list = el("ul", "summary-list");
+    for (const point of summary.points) {
+      const item = el("li", "summary-item");
+      item.append(el("strong", "", point.title), el("span", "", point.text));
+      list.append(item);
+    }
+    box.append(head, list);
+    box.hidden = false;
+  }
+
   // ---------- 資料來源 ----------
   function sourceFromHash() {
     return new URLSearchParams(location.hash.slice(1)).get("src") || "";
@@ -682,6 +714,19 @@
     const url = validUrl(sourceFromHash());
     if (url && url !== currentUrl) { updateShare(url); loadUrl(url); }
   });
+
+  // 內嵌資料模式：同資料夾的 data.js 提供資料時，打開頁面就直接顯示。
+  const embedded = window.DASHBOARD_DATA;
+  if (embedded?.csv) {
+    if (embedded.title) {
+      document.title = embedded.title;
+      $("page-title").textContent = embedded.title;
+    }
+    renderSummary(embedded.summary);
+    load(embedded.csv, embedded.sourceNote || "");
+    document.querySelector(".toolbar").hidden = true;
+    return;
+  }
 
   const initial = sourceFromHash();
   if (initial) {
