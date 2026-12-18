@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 本頁不提供任何入口連結，並要求搜尋引擎不要收錄。 -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>回饋問卷儀表板</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <main class="viz-root container">
+    <header class="page-header">
+      <span class="eyebrow">內部檢視</span>
+      <h1>回饋問卷儀表板</h1>
+      <p id="source-label" class="hint">尚未載入資料。</p>
+    </header>
+
+    <section id="setup-panel" class="panel" aria-labelledby="setup-title">
+      <h2 id="setup-title">載入回應資料</h2>
+      <p class="hint">資料不會儲存在本頁或程式碼中，只在你的瀏覽器裡計算。</p>
+      <div class="setup-grid">
+        <div>
+          <h3>方法一：選擇 CSV 檔</h3>
+          <p class="hint">在 Google 表單「回覆」分頁 →「下載回覆 (.csv)」，解壓縮後選擇檔案。</p>
+          <label class="file-label">
+            <span>選擇 CSV 檔案</span>
+            <input id="file-input" type="file" accept=".csv,text/csv">
+          </label>
+        </div>
+        <div>
+          <h3>方法二：使用已發布的試算表網址</h3>
+          <p class="hint">回應試算表 →「檔案」→「共用」→「發布到網路」，格式選「逗號分隔值 (.csv)」，貼上網址。</p>
+          <form id="url-form" class="url-form">
+            <label for="url-input" class="visually-hidden">已發布的 CSV 網址</label>
+            <input id="url-input" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" required>
+            <button type="submit">載入</button>
+          </form>
+          <div id="share-box" class="share-box" hidden>
+            <p class="hint">分享連結（網址 # 之後帶有資料來源，請只給需要的人）：</p>
+            <div class="share-row">
+              <input id="share-link" type="text" readonly aria-label="分享連結">
+              <button id="copy-button" class="secondary" type="button">複製</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="setup-message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="toolbar">
+        <p id="updated-label" class="hint"></p>
+        <div class="toolbar-actions">
+          <button id="refresh-button" class="secondary" type="button" hidden>重新整理</button>
+          <button id="change-source-button" class="secondary" type="button">更換資料來源</button>
+        </div>
+      </div>
+      <div id="filter-bar" class="filter-bar" hidden></div>
+      <div id="kpis" class="kpis" aria-label="摘要數字"></div>
+      <div id="trend" class="panel" hidden></div>
+      <div id="questions" class="questions"></div>
+      <p id="skipped-note" class="hint" hidden></p>
+    </section>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <noscript><p class="message error">請啟用 JavaScript，才能檢視儀表板。</p></noscript>
+  </main>
+</body>
+</html>
